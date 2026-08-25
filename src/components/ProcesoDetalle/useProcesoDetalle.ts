@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import api from "../../api/client";
-import type { Proceso, ProcesoAdmin, EtapaProceso } from "../../types";
+import type { Proceso, ProcesoAdmin } from "../../types";
 
 interface Params {
   id: string;
