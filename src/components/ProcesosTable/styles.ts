@@ -12,5 +12,12 @@ export const styles = {
   progressLabel: "text-xs text-slate-500",
   verDetalleButton: "bg-[#1A1A1A] text-white hover:bg-[#1A1A1A]/90",
   verDetalleIcon: "size-[14px] text-white",
-  empty: "p-6 text-center text-sm text-muted-foreground",
+
+  emptyState: "flex flex-col items-center px-6 py-12 text-center",
+  emptyStateIconWrapper:
+    "flex size-11 items-center justify-center rounded-full bg-[#FBEAEA]",
+  emptyStateIcon: "size-[22px] text-[#FF0000]",
+  emptyStateTitle: "mt-4 text-[15px] font-medium text-slate-900",
+  emptyStateDescription: "mt-1 text-[13px] text-slate-500",
+  emptyStateAction: "mt-5",
 };

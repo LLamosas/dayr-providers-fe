@@ -1,5 +1,5 @@
 import React from "react";
-import { Eye } from "lucide-react";
+import { Eye, UploadCloud } from "lucide-react";
 import { styles } from "./styles";
 import useProcesosTable from "./useProcesosTable";
 import SubirDocumentoModal from "../SubirDocumentoModal";
@@ -39,7 +39,23 @@ const ProcesosTable: React.FC<ProcesosTableProps> = ({
 
   if (procesos.length === 0) {
     return (
-      <p className={styles.empty}>Todavía no has creado ningún proceso.</p>
+      <div className={styles.wrapper}>
+        <div className={styles.emptyState}>
+          <div className={styles.emptyStateIconWrapper}>
+            <UploadCloud className={styles.emptyStateIcon} />
+          </div>
+          <p className={styles.emptyStateTitle}>Sube tu primer ofrecimiento</p>
+          <p className={styles.emptyStateDescription}>
+            Así se inicia el seguimiento de tu proceso de compra.
+          </p>
+          <div className={styles.emptyStateAction}>
+            <CargarOfrecimientoButton
+              onSuccess={onRefetch}
+              variant="emptyState"
+            />
+          </div>
+        </div>
+      </div>
     );
   }
 
