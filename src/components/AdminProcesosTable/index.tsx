@@ -84,11 +84,16 @@ const AdminProcesosTable: React.FC<Props> = ({
                 (e) => e.estado === "PENDIENTE" || e.estado === "EN_REVISION",
               );
               const activeLabel = active ? active.nombre : "Completado";
+              const completadas = etapas.filter(
+                (e) => e.estado === "APROBADA" || e.estado === "OMITIDA",
+              ).length;
+              const total = etapas.length;
+              const porcentaje = total === 0 ? 0 : (completadas / total) * 100;
+              // El gate de "Finalizar" sigue exigiendo APROBADA estricta (ver
+              // finalizar en procesos.admin.routes.ts); no se toca en este cambio.
               const aprobadas = etapas.filter(
                 (e) => e.estado === "APROBADA",
               ).length;
-              const total = etapas.length;
-              const porcentaje = total === 0 ? 0 : (aprobadas / total) * 100;
               const todasAprobadas = etapas.every(
                 (e) => e.estado === "APROBADA",
               );
@@ -124,7 +129,7 @@ const AdminProcesosTable: React.FC<Props> = ({
                           style={{ width: `${porcentaje}%` }}
                         />
                       </div>
-                      <span className={styles.progressLabel}>{`${aprobadas}/${total}`}</span>
+                      <span className={styles.progressLabel}>{`${completadas}/${total}`}</span>
                     </div>
                   </TableCell>
                   <TableCell className="py-4 px-4 flex gap-2">

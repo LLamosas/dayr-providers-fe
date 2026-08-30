@@ -86,11 +86,11 @@ const ProcesosTable: React.FC<ProcesosTableProps> = ({
               (e) => e.estado === "PENDIENTE" || e.estado === "EN_REVISION",
             );
             const activeLabel = active ? active.nombre : "Completado";
-            const aprobadas = etapas.filter(
-              (e) => e.estado === "APROBADA",
+            const completadas = etapas.filter(
+              (e) => e.estado === "APROBADA" || e.estado === "OMITIDA",
             ).length;
             const total = etapas.length;
-            const porcentaje = total === 0 ? 0 : (aprobadas / total) * 100;
+            const porcentaje = total === 0 ? 0 : (completadas / total) * 100;
 
             return (
               <TableRow
@@ -119,7 +119,7 @@ const ProcesosTable: React.FC<ProcesosTableProps> = ({
                         style={{ width: `${porcentaje}%` }}
                       />
                     </div>
-                    <span className={styles.progressLabel}>{`${aprobadas}/${total}`}</span>
+                    <span className={styles.progressLabel}>{`${completadas}/${total}`}</span>
                   </div>
                 </TableCell>
                 <TableCell className="py-4 px-4">

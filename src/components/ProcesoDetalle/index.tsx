@@ -40,7 +40,9 @@ const ProcesoDetalle: React.FC<Props> = ({ id, modoAdmin = false }) => {
   if (!proceso) return <div>Proceso no encontrado</div>;
 
   const etapas = [...proceso.etapas].sort((a, b) => a.orden - b.orden);
-  const completadas = etapas.filter((e) => e.estado === "APROBADA").length;
+  const completadas = etapas.filter(
+    (e) => e.estado === "APROBADA" || e.estado === "OMITIDA",
+  ).length;
   const total = etapas.length;
   const porcentaje = total === 0 ? 0 : (completadas / total) * 100;
   const todasCompletas = total > 0 && completadas === total;
