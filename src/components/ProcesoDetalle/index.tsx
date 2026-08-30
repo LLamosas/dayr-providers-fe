@@ -4,15 +4,21 @@ import { styles, estadoVisual, estadoVisualFallback } from "./styles";
 import { Button } from "@/components/ui/button";
 import PageContainer from "../PageContainer";
 import SubirDocumentoModal from "../SubirDocumentoModal";
+import ConfirmDialog from "../ConfirmDialog";
 import api from "../../api/client";
 import { useAuth } from "../../context/AuthContext";
-import type { EtapaProceso } from "../../types";
+import type { DocumentoSlot, EtapaProceso } from "../../types";
 import { useNavigate } from "react-router-dom";
-import { puedeResubirDocumento } from "../../lib/procesos";
+import { actorPermiteRol, puedeResubirDocumento } from "../../lib/procesos";
 
 interface Props {
   id: string;
   modoAdmin?: boolean;
+}
+
+interface DocumentoActionTarget {
+  etapa: EtapaProceso;
+  slot: DocumentoSlot | null;
 }
 
 const ProcesoDetalle: React.FC<Props> = ({ id, modoAdmin = false }) => {
@@ -20,11 +26,13 @@ const ProcesoDetalle: React.FC<Props> = ({ id, modoAdmin = false }) => {
     id,
     modoAdmin,
   });
-  const [uploadTarget, setUploadTarget] = React.useState<EtapaProceso | null>(
+  const [uploadTarget, setUploadTarget] =
+    React.useState<DocumentoActionTarget | null>(null);
+  const [corregirTarget, setCorregirTarget] =
+    React.useState<DocumentoActionTarget | null>(null);
+  const [omitirTarget, setOmitirTarget] = React.useState<EtapaProceso | null>(
     null,
   );
-  const [corregirTarget, setCorregirTarget] =
-    React.useState<EtapaProceso | null>(null);
   const { user } = useAuth();
   const navigate = useNavigate();
 
@@ -36,6 +44,20 @@ const ProcesoDetalle: React.FC<Props> = ({ id, modoAdmin = false }) => {
   const total = etapas.length;
   const porcentaje = total === 0 ? 0 : (completadas / total) * 100;
   const todasCompletas = total > 0 && completadas === total;
+
+  const descargarUrl = (documentoId: string) =>
+    `${import.meta.env.VITE_API_URL ?? "http://localhost:3001"}/documentos/${documentoId}/descarga`;
+
+  const corregirDocumentoActual = corregirTarget?.slot
+    ? corregirTarget.slot.documentos[0]?.nombreOriginal
+    : corregirTarget?.etapa.documentos[0]?.nombreOriginal;
+
+  const nombreConSlot = (target: DocumentoActionTarget | null) =>
+    target
+      ? target.slot
+        ? `${target.etapa.nombre} · ${target.slot.nombre}`
+        : target.etapa.nombre
+      : undefined;
 
   return (
     <PageContainer>
@@ -81,23 +103,28 @@ const ProcesoDetalle: React.FC<Props> = ({ id, modoAdmin = false }) => {
             ...estadoVisualFallback,
             label: etapa.estado,
           };
-          const bloqueada = etapa.estado === "BLOQUEADA";
+          const sinAccion =
+            etapa.estado === "BLOQUEADA" || etapa.estado === "OMITIDA";
+          const tieneSlots = etapa.documentoSlots.length > 0;
 
-          const puedeSubir =
+          const puedeActuar = actorPermiteRol(etapa.actor, user?.rol);
+          const puedeCorregirEtapa = puedeResubirDocumento(etapa, etapas);
+
+          const puedeSubirEtapa =
+            !tieneSlots && etapa.estado === "PENDIENTE" && puedeActuar;
+          const puedeCorregirFlat = !tieneSlots && puedeCorregirEtapa && puedeActuar;
+
+          const puedeOmitir =
+            modoAdmin &&
+            etapa.omitible &&
             etapa.estado === "PENDIENTE" &&
-            ((etapa.actor === "PROVEEDOR" && user?.rol === "PROVEEDOR") ||
-              (etapa.actor === "EMPRESA" && user?.rol === "ADMIN"));
-
-          const puedeCorregir =
-            puedeResubirDocumento(etapa, etapas) &&
-            ((etapa.actor === "PROVEEDOR" && user?.rol === "PROVEEDOR") ||
-              (etapa.actor === "EMPRESA" && user?.rol === "ADMIN"));
+            etapa.slug !== "ofrecimiento";
 
           return (
             <div
               key={etapa.etapaId}
               className={`${styles.etapaCard} ${visual.border} ${
-                bloqueada ? styles.etapaCardBloqueada : ""
+                sinAccion ? styles.etapaCardBloqueada : ""
               }`}
             >
               <div className={styles.etapaHeader}>
@@ -107,54 +134,146 @@ const ProcesoDetalle: React.FC<Props> = ({ id, modoAdmin = false }) => {
                     {visual.label}
                   </span>
                 </div>
-                {puedeSubir && (
-                  <Button
-                    className={styles.subirButton}
-                    onClick={() => setUploadTarget(etapa)}
-                  >
-                    Subir documento
-                  </Button>
-                )}
+                <div className="flex items-center gap-2">
+                  {puedeOmitir && (
+                    <Button
+                      variant="outline"
+                      className={styles.omitirButton}
+                      onClick={() => setOmitirTarget(etapa)}
+                    >
+                      Omitir esta etapa
+                    </Button>
+                  )}
+                  {puedeSubirEtapa && (
+                    <Button
+                      className={styles.subirButton}
+                      onClick={() =>
+                        setUploadTarget({ etapa, slot: null })
+                      }
+                    >
+                      Subir documento
+                    </Button>
+                  )}
+                </div>
               </div>
 
-              {etapa.documentos && etapa.documentos.length > 0 && (
-                <div className={styles.documentosList}>
-                  {etapa.documentos.map((d: any) => (
-                    <div key={d.id} className={styles.documentRow}>
-                      <div>
-                        <div className={styles.documentName}>
-                          {d.nombreOriginal ?? d.name ?? "Documento"}
+              {tieneSlots ? (
+                <div className={styles.slotList}>
+                  {etapa.documentoSlots.map((slot) => {
+                    const doc = slot.documentos[0];
+                    const puedeSubirSlot =
+                      !doc &&
+                      puedeActuar &&
+                      (etapa.estado === "PENDIENTE" || puedeCorregirEtapa);
+                    const puedeCorregirSlot =
+                      !!doc && puedeActuar && puedeCorregirEtapa;
+
+                    return (
+                      <div key={slot.id} className={styles.slotRow}>
+                        <div className={styles.slotInfo}>
+                          <span className={styles.slotName}>
+                            {slot.nombre}
+                            {slot.obligatorio && (
+                              <span className={styles.slotObligatorio}>
+                                (obligatorio)
+                              </span>
+                            )}
+                          </span>
+                          {doc ? (
+                            <div className={styles.slotDocDate}>
+                              {doc.nombreOriginal} ·{" "}
+                              {new Date(doc.createdAt).toLocaleDateString()}
+                            </div>
+                          ) : (
+                            <div className={styles.slotEmptyHint}>
+                              Sin documento
+                            </div>
+                          )}
                         </div>
-                        <div className={styles.documentDate}>
-                          {new Date(d.createdAt).toLocaleString()}
+                        <div className={styles.slotActions}>
+                          {doc && (
+                            <Button
+                              variant="outline"
+                              className={styles.slotDescargarButton}
+                              onClick={() =>
+                                descargarDocumento(
+                                  descargarUrl(doc.id),
+                                  doc.nombreOriginal ?? "documento",
+                                )
+                              }
+                            >
+                              Descargar
+                            </Button>
+                          )}
+                          {puedeCorregirSlot && (
+                            <Button
+                              variant="outline"
+                              className={styles.slotCorregirButton}
+                              onClick={() =>
+                                setCorregirTarget({ etapa, slot })
+                              }
+                            >
+                              Corregir
+                            </Button>
+                          )}
+                          {puedeSubirSlot && (
+                            <Button
+                              className={styles.slotSubirButton}
+                              onClick={() =>
+                                setUploadTarget({ etapa, slot })
+                              }
+                            >
+                              Subir
+                            </Button>
+                          )}
                         </div>
                       </div>
-                      <div className={styles.documentActions}>
-                        <Button
-                          variant="outline"
-                          className={styles.descargarButton}
-                          onClick={() =>
-                            descargarDocumento(
-                              `${import.meta.env.VITE_API_URL ?? "http://localhost:3001"}/documentos/${d.id}/descarga`,
-                              d.nombreOriginal ?? "documento",
-                            )
-                          }
-                        >
-                          Descargar
-                        </Button>
-                        {puedeCorregir && (
+                    );
+                  })}
+                </div>
+              ) : (
+                etapa.documentos &&
+                etapa.documentos.length > 0 && (
+                  <div className={styles.documentosList}>
+                    {etapa.documentos.map((d: any) => (
+                      <div key={d.id} className={styles.documentRow}>
+                        <div>
+                          <div className={styles.documentName}>
+                            {d.nombreOriginal ?? d.name ?? "Documento"}
+                          </div>
+                          <div className={styles.documentDate}>
+                            {new Date(d.createdAt).toLocaleString()}
+                          </div>
+                        </div>
+                        <div className={styles.documentActions}>
                           <Button
                             variant="outline"
-                            className={styles.corregirButton}
-                            onClick={() => setCorregirTarget(etapa)}
+                            className={styles.descargarButton}
+                            onClick={() =>
+                              descargarDocumento(
+                                descargarUrl(d.id),
+                                d.nombreOriginal ?? "documento",
+                              )
+                            }
                           >
-                            Corregir
+                            Descargar
                           </Button>
-                        )}
+                          {puedeCorregirFlat && (
+                            <Button
+                              variant="outline"
+                              className={styles.corregirButton}
+                              onClick={() =>
+                                setCorregirTarget({ etapa, slot: null })
+                              }
+                            >
+                              Corregir
+                            </Button>
+                          )}
+                        </div>
                       </div>
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+                )
               )}
             </div>
           );
@@ -164,15 +283,16 @@ const ProcesoDetalle: React.FC<Props> = ({ id, modoAdmin = false }) => {
       <SubirDocumentoModal
         isOpen={uploadTarget !== null}
         title="Subir documento"
-        etapaNombre={uploadTarget?.nombre}
+        etapaNombre={nombreConSlot(uploadTarget)}
         onClose={() => setUploadTarget(null)}
         onUpload={async (file) => {
           if (!uploadTarget) return;
           const form = new FormData();
           form.append("file", file);
+          if (uploadTarget.slot) form.append("slotSlug", uploadTarget.slot.slug);
           const path = modoAdmin
-            ? `/admin/procesos/${proceso.id}/etapas/${uploadTarget.etapaId}/documentos`
-            : `/procesos/${proceso.id}/etapas/${uploadTarget.etapaId}/documentos`;
+            ? `/admin/procesos/${proceso.id}/etapas/${uploadTarget.etapa.etapaId}/documentos`
+            : `/procesos/${proceso.id}/etapas/${uploadTarget.etapa.etapaId}/documentos`;
           await api.post(path, form);
           setUploadTarget(null);
           refetch();
@@ -181,20 +301,37 @@ const ProcesoDetalle: React.FC<Props> = ({ id, modoAdmin = false }) => {
 
       <SubirDocumentoModal
         isOpen={corregirTarget !== null}
-        title="Corregir documento"
-        etapaNombre={corregirTarget?.nombre}
-        documentoActualNombre={corregirTarget?.documentos?.[0]?.nombreOriginal}
+        title={corregirDocumentoActual ? "Corregir documento" : "Subir documento"}
+        etapaNombre={nombreConSlot(corregirTarget)}
+        documentoActualNombre={corregirDocumentoActual}
         onClose={() => setCorregirTarget(null)}
         onUpload={async (file) => {
           if (!corregirTarget) return;
           const form = new FormData();
           form.append("file", file);
+          if (corregirTarget.slot)
+            form.append("slotSlug", corregirTarget.slot.slug);
           const basePath = modoAdmin ? "/admin/procesos" : "/procesos";
           await api.post(
-            `${basePath}/${proceso.id}/etapas/${corregirTarget.etapaId}/documentos/resubir`,
+            `${basePath}/${proceso.id}/etapas/${corregirTarget.etapa.etapaId}/documentos/resubir`,
             form,
           );
           setCorregirTarget(null);
+          refetch();
+        }}
+      />
+
+      <ConfirmDialog
+        isOpen={omitirTarget !== null}
+        title="Omitir etapa"
+        message={`¿Confirma que desea omitir "${omitirTarget?.nombre ?? ""}"? Esta acción no se puede deshacer.`}
+        confirmLabel="Omitir"
+        onClose={() => setOmitirTarget(null)}
+        onConfirm={async () => {
+          if (!omitirTarget) return;
+          await api.post(
+            `/admin/procesos/${proceso.id}/etapas/${omitirTarget.etapaId}/omitir`,
+          );
           refetch();
         }}
       />

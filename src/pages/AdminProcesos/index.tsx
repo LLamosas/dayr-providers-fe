@@ -1,10 +1,12 @@
 import React from "react";
 import { LogOut } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { styles } from "./styles";
 import PageContainer from "../../components/PageContainer";
 import useAdminProcesos from "./useAdminProcesos";
 import { useAuth } from "../../context/AuthContext";
 import FiltroProveedor from "../../components/FiltroProveedor";
+import NuevaNotaPedidoButton from "../../components/NuevaNotaPedidoButton";
 import AdminProcesosTable from "../../components/AdminProcesosTable";
 import { Button } from "@/components/ui/button";
 
@@ -12,6 +14,7 @@ const AdminProcesos: React.FC = () => {
   const { procesos, loading, fetchProcesos, proveedor, setProveedor } =
     useAdminProcesos();
   const { user, logout } = useAuth();
+  const navigate = useNavigate();
 
   return (
     <PageContainer>
@@ -30,8 +33,11 @@ const AdminProcesos: React.FC = () => {
         </Button>
       </header>
 
-      <div className="mt-4">
+      <div className="mt-4 flex items-center justify-between gap-4">
         <FiltroProveedor value={proveedor} onChange={setProveedor} />
+        <NuevaNotaPedidoButton
+          onCreated={(procesoId) => navigate(`/admin/procesos/${procesoId}`)}
+        />
       </div>
 
       {loading ? (

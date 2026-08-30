@@ -20,7 +20,7 @@ const ConfirmDialog: React.FC<Props> = ({
   onClose,
   onConfirm,
 }) => {
-  const { submitting, handleConfirm } = useConfirmDialog({
+  const { submitting, error, handleConfirm } = useConfirmDialog({
     isOpen,
     onClose,
     onConfirm,
@@ -36,6 +36,7 @@ const ConfirmDialog: React.FC<Props> = ({
         </div>
         {title && <h2 className={styles.title}>{title}</h2>}
         {message && <p className={styles.message}>{message}</p>}
+        {error && <p className={styles.error}>{error}</p>}
         <div className={styles.actions}>
           <button
             type="button"

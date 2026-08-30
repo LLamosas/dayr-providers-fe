@@ -32,6 +32,24 @@ export const styles = {
     "border-slate-300 bg-white text-slate-700 hover:bg-slate-50",
   corregirButton: "border-[#F09595] bg-white text-[#A32D2D] hover:bg-[#FDECEC]",
   subirButton: "bg-[#1A1A1A] text-white hover:bg-[#1A1A1A]/90",
+  omitirButton:
+    "border-slate-300 bg-white text-slate-700 hover:bg-slate-50",
+
+  // Etapas multi-slot (ej. FT-GR-GT, Nota de Crédito): una sub-fila por slot.
+  slotList: "mt-3 divide-y divide-slate-100 rounded-lg border border-slate-200",
+  slotRow: "flex items-center justify-between gap-3 px-3 py-2.5",
+  slotInfo: "min-w-0",
+  slotName: "text-[13px] font-medium text-slate-800",
+  slotObligatorio: "ml-1.5 text-[11px] font-normal text-slate-400",
+  slotDocDate: "text-[11px] text-slate-400",
+  slotEmptyHint: "text-[11px] text-slate-400",
+  slotActions: "flex shrink-0 items-center gap-2",
+  slotSubirButton:
+    "h-7 rounded-md bg-[#1A1A1A] px-2.5 text-xs text-white hover:bg-[#1A1A1A]/90",
+  slotDescargarButton:
+    "h-7 rounded-md border-slate-300 bg-white px-2.5 text-xs text-slate-700 hover:bg-slate-50",
+  slotCorregirButton:
+    "h-7 rounded-md border-[#F09595] bg-white px-2.5 text-xs text-[#A32D2D] hover:bg-[#FDECEC]",
 };
 
 export const estadoVisual: Record<
@@ -52,6 +70,11 @@ export const estadoVisual: Record<
     border: "border-l-[3px] border-l-[#B0B7C3]",
     badge: "bg-[#B0B7C3] text-white",
     label: "Bloqueada",
+  },
+  OMITIDA: {
+    border: "border-l-[3px] border-l-[#C7CCDA]",
+    badge: "bg-[#E8EAF0] text-[#4B5568]",
+    label: "Omitida",
   },
 };
 

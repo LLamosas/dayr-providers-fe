@@ -5,9 +5,10 @@ export type EstadoEtapa =
   | "PENDIENTE"
   | "EN_REVISION"
   | "APROBADA"
-  | "RECHAZADA";
+  | "RECHAZADA"
+  | "OMITIDA";
 
-export type ActorEtapa = "PROVEEDOR" | "EMPRESA";
+export type ActorEtapa = "PROVEEDOR" | "EMPRESA" | "AMBOS";
 
 export interface Proveedor {
   id: string;
@@ -29,6 +30,16 @@ export interface DocumentoEtapa {
   tamanoBytes: number;
   createdAt: string;
   subidoPorId: string;
+  slotId: string | null;
+}
+
+export interface DocumentoSlot {
+  id: string;
+  slug: string;
+  nombre: string;
+  obligatorio: boolean;
+  orden: number;
+  documentos: DocumentoEtapa[];
 }
 
 export interface EtapaProceso {
@@ -39,10 +50,12 @@ export interface EtapaProceso {
   orden: number;
   actor: ActorEtapa;
   requiereAprobacion: boolean;
+  omitible: boolean;
   estado: EstadoEtapa;
   motivoRechazo: string | null;
   updatedAt: string;
   documentos: DocumentoEtapa[];
+  documentoSlots: DocumentoSlot[];
 }
 
 export interface Proceso {
