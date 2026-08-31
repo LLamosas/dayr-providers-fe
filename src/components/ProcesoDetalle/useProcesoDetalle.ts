@@ -24,13 +24,25 @@ export default function useProcesoDetalle({ id, modoAdmin = false }: Params) {
         // Fall back to listing endpoint and filter client-side
       }
 
-      if (modoAdmin) {
-        const { data } = await api.get<ProcesoAdmin[]>("/admin/procesos");
-        setProceso(data.find((p) => p.id === id) ?? null);
-      } else {
-        const { data } = await api.get<Proceso[]>("/procesos");
-        setProceso(data.find((p) => p.id === id) ?? null);
+      // El listado por defecto solo trae procesos activos (finalizado=false);
+      // si no aparece ahí puede ser uno recién finalizado (ej. Nota de Pedido
+      // rechazada), así que probamos también el histórico de finalizados
+      // antes de darlo por no encontrado.
+      const listPath = modoAdmin ? "/admin/procesos" : "/procesos";
+      const { data: activos } = await api.get<(Proceso | ProcesoAdmin)[]>(
+        listPath,
+      );
+      const encontrado = activos.find((p) => p.id === id);
+      if (encontrado) {
+        setProceso(encontrado);
+        return;
       }
+
+      const { data: finalizados } = await api.get<(Proceso | ProcesoAdmin)[]>(
+        listPath,
+        { params: { finalizados: true } },
+      );
+      setProceso(finalizados.find((p) => p.id === id) ?? null);
     } catch (err) {
       setProceso(null);
     } finally {

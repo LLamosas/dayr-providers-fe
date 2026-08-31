@@ -2,8 +2,10 @@ import { useEffect, useState } from "react";
 
 interface UseSubirDocumentoModalParams {
   isOpen: boolean;
+  archivoOpcional?: boolean;
   onClose: () => void;
   onUpload: (file: File) => Promise<void>;
+  onConfirmSinArchivo?: () => Promise<void>;
 }
 
 function extraerMensajeError(err: unknown): string {
@@ -22,8 +24,10 @@ function extraerMensajeError(err: unknown): string {
 
 export default function useSubirDocumentoModal({
   isOpen,
+  archivoOpcional = false,
   onClose,
   onUpload,
+  onConfirmSinArchivo,
 }: UseSubirDocumentoModalParams) {
   const [file, setFile] = useState<File | null>(null);
   const [isDragActive, setIsDragActive] = useState(false);
@@ -72,14 +76,18 @@ export default function useSubirDocumentoModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!file) {
+    if (!file && !archivoOpcional) {
       setError("Selecciona un archivo antes de continuar.");
       return;
     }
     setSubmitting(true);
     setError(null);
     try {
-      await onUpload(file);
+      if (file) {
+        await onUpload(file);
+      } else if (onConfirmSinArchivo) {
+        await onConfirmSinArchivo();
+      }
       onClose();
     } catch (err) {
       setError(extraerMensajeError(err));

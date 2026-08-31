@@ -34,6 +34,11 @@ export const styles = {
   subirButton: "bg-[#1A1A1A] text-white hover:bg-[#1A1A1A]/90",
   omitirButton:
     "border-slate-300 bg-white text-slate-700 hover:bg-slate-50",
+  aceptarButton: "bg-[#2F7D4F] text-white hover:bg-[#26643f]",
+  rechazarButton:
+    "border-[#F09595] bg-white text-[#A32D2D] hover:bg-[#FDECEC]",
+  enRevisionHint: "mt-2 text-[11px] text-slate-400",
+  motivoRechazoText: "mt-2 text-[11px] text-[#A32D2D]",
 
   // Etapas multi-slot (ej. FT-GR-GT, Nota de Crédito): una sub-fila por slot.
   slotList: "mt-3 divide-y divide-slate-100 rounded-lg border border-slate-200",
@@ -76,10 +81,20 @@ export const estadoVisual: Record<
     badge: "bg-[#E8EAF0] text-[#4B5568]",
     label: "Omitida",
   },
+  EN_REVISION: {
+    border: "border-l-[3px] border-l-[#2563EB]",
+    badge: "bg-[#2563EB] text-white",
+    label: "En revisión",
+  },
+  RECHAZADA: {
+    border: "border-l-[3px] border-l-[#A32D2D]",
+    badge: "bg-[#A32D2D] text-white",
+    label: "Rechazada",
+  },
 };
 
-// Fallback para estados legados (ej. EN_REVISION) que ya no forman parte del
-// flujo real: solo se muestra el badge, sin borde de color ni acciones.
+// Fallback para estados verdaderamente legados/no contemplados: solo se
+// muestra el badge, sin borde de color ni acciones.
 export const estadoVisualFallback = {
   border: "border-l-[3px] border-l-[#B0B7C3]",
   badge: "bg-slate-400 text-white",

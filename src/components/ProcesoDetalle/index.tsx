@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import PageContainer from "../PageContainer";
 import SubirDocumentoModal from "../SubirDocumentoModal";
 import ConfirmDialog from "../ConfirmDialog";
+import RechazarEtapaModal from "../RechazarEtapaModal";
 import api from "../../api/client";
 import { useAuth } from "../../context/AuthContext";
 import type { DocumentoSlot, EtapaProceso } from "../../types";
@@ -33,6 +34,10 @@ const ProcesoDetalle: React.FC<Props> = ({ id, modoAdmin = false }) => {
   const [omitirTarget, setOmitirTarget] = React.useState<EtapaProceso | null>(
     null,
   );
+  const [aceptarTarget, setAceptarTarget] =
+    React.useState<EtapaProceso | null>(null);
+  const [rechazarTarget, setRechazarTarget] =
+    React.useState<EtapaProceso | null>(null);
   const { user } = useAuth();
   const navigate = useNavigate();
 
@@ -122,6 +127,11 @@ const ProcesoDetalle: React.FC<Props> = ({ id, modoAdmin = false }) => {
             etapa.estado === "PENDIENTE" &&
             etapa.slug !== "ofrecimiento";
 
+          const enRevisionNotaPedido =
+            etapa.slug === "nota_pedido" && etapa.estado === "EN_REVISION";
+          const puedeResponderNotaPedido =
+            enRevisionNotaPedido && !modoAdmin && user?.rol === "PROVEEDOR";
+
           return (
             <div
               key={etapa.etapaId}
@@ -146,6 +156,23 @@ const ProcesoDetalle: React.FC<Props> = ({ id, modoAdmin = false }) => {
                       Omitir esta etapa
                     </Button>
                   )}
+                  {puedeResponderNotaPedido && (
+                    <>
+                      <Button
+                        variant="outline"
+                        className={styles.rechazarButton}
+                        onClick={() => setRechazarTarget(etapa)}
+                      >
+                        Rechazar
+                      </Button>
+                      <Button
+                        className={styles.aceptarButton}
+                        onClick={() => setAceptarTarget(etapa)}
+                      >
+                        Aceptar
+                      </Button>
+                    </>
+                  )}
                   {puedeSubirEtapa && (
                     <Button
                       className={styles.subirButton}
@@ -158,6 +185,18 @@ const ProcesoDetalle: React.FC<Props> = ({ id, modoAdmin = false }) => {
                   )}
                 </div>
               </div>
+
+              {enRevisionNotaPedido && !puedeResponderNotaPedido && (
+                <p className={styles.enRevisionHint}>
+                  Esperando respuesta del proveedor
+                </p>
+              )}
+
+              {etapa.motivoRechazo && (
+                <p className={styles.motivoRechazoText}>
+                  {etapa.motivoRechazo}
+                </p>
+              )}
 
               {tieneSlots ? (
                 <div className={styles.slotList}>
@@ -334,6 +373,51 @@ const ProcesoDetalle: React.FC<Props> = ({ id, modoAdmin = false }) => {
           await api.post(
             `/admin/procesos/${proceso.id}/etapas/${omitirTarget.etapaId}/omitir`,
           );
+          refetch();
+        }}
+      />
+
+      <SubirDocumentoModal
+        isOpen={aceptarTarget !== null}
+        title="Aceptar Nota de Pedido"
+        etapaNombre={aceptarTarget?.nombre}
+        archivoOpcional
+        opcionalHint="Adjuntar documento (opcional)"
+        confirmLabel="Confirmar aceptación"
+        onClose={() => setAceptarTarget(null)}
+        onUpload={async (file) => {
+          if (!aceptarTarget) return;
+          const form = new FormData();
+          form.append("file", file);
+          await api.post(
+            `/procesos/${proceso.id}/etapas/${aceptarTarget.etapaId}/aceptar`,
+            form,
+          );
+          setAceptarTarget(null);
+          refetch();
+        }}
+        onConfirmSinArchivo={async () => {
+          if (!aceptarTarget) return;
+          await api.post(
+            `/procesos/${proceso.id}/etapas/${aceptarTarget.etapaId}/aceptar`,
+          );
+          setAceptarTarget(null);
+          refetch();
+        }}
+      />
+
+      <RechazarEtapaModal
+        isOpen={rechazarTarget !== null}
+        title="Rechazar Nota de Pedido"
+        warning="Esta acción finalizará el proceso, no podrá revertirse."
+        onClose={() => setRechazarTarget(null)}
+        onConfirm={async (motivo) => {
+          if (!rechazarTarget) return;
+          await api.post(
+            `/procesos/${proceso.id}/etapas/${rechazarTarget.etapaId}/rechazar`,
+            { motivo },
+          );
+          setRechazarTarget(null);
           refetch();
         }}
       />

@@ -4,12 +4,16 @@ import useRechazarEtapaModal from "./useRechazarEtapaModal";
 
 interface Props {
   isOpen: boolean;
+  title?: string;
+  warning?: string;
   onClose: () => void;
   onConfirm: (motivo: string) => Promise<void>;
 }
 
 const RechazarEtapaModal: React.FC<Props> = ({
   isOpen,
+  title = "Rechazar etapa",
+  warning,
   onClose,
   onConfirm,
 }) => {
@@ -26,8 +30,19 @@ const RechazarEtapaModal: React.FC<Props> = ({
   return (
     <div className={styles.overlay} onClick={onClose}>
       <div className={styles.panel} onClick={(e) => e.stopPropagation()}>
-        <h2 className={styles.title}>Rechazar etapa</h2>
+        <h2 className={styles.title}>{title}</h2>
+
+        {warning && (
+          <div className={styles.warningBanner}>
+            <p className={styles.warningText}>{warning}</p>
+          </div>
+        )}
+
+        <label className={styles.label} htmlFor="motivo-rechazo">
+          Motivo del rechazo
+        </label>
         <textarea
+          id="motivo-rechazo"
           className={styles.textarea}
           value={motivo}
           onChange={(e) => setMotivo(e.target.value)}
@@ -48,7 +63,7 @@ const RechazarEtapaModal: React.FC<Props> = ({
             onClick={handleSubmit}
             disabled={submitting || !motivo.trim()}
           >
-            {submitting ? "Enviando..." : "Rechazar"}
+            {submitting ? "Enviando..." : "Confirmar rechazo"}
           </button>
         </div>
       </div>

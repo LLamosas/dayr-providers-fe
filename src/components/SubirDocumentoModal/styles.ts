@@ -4,6 +4,7 @@ export const styles = {
   panel: "w-full max-w-md rounded-[12px] bg-white p-6 shadow-2xl text-left",
   title: "text-lg font-semibold text-slate-900",
   etapaNombre: "mt-1 text-xs text-slate-500",
+  opcionalHint: "mt-2 text-xs font-medium text-slate-500",
 
   warningBanner:
     "mt-4 flex items-start gap-2 rounded-lg bg-[#FBEAEA] px-3 py-2.5",

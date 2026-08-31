@@ -8,8 +8,12 @@ interface SubirDocumentoModalProps {
   title: string;
   etapaNombre?: string;
   documentoActualNombre?: string;
+  archivoOpcional?: boolean;
+  opcionalHint?: string;
+  confirmLabel?: string;
   onClose: () => void;
   onUpload: (file: File) => Promise<void>;
+  onConfirmSinArchivo?: () => Promise<void>;
 }
 
 function formatFileSize(bytes: number): string {
@@ -23,8 +27,12 @@ const SubirDocumentoModal: React.FC<SubirDocumentoModalProps> = ({
   title,
   etapaNombre,
   documentoActualNombre,
+  archivoOpcional = false,
+  opcionalHint,
+  confirmLabel,
   onClose,
   onUpload,
+  onConfirmSinArchivo,
 }) => {
   const {
     file,
@@ -38,7 +46,13 @@ const SubirDocumentoModal: React.FC<SubirDocumentoModalProps> = ({
     handleDrop,
     handleClose,
     handleSubmit,
-  } = useSubirDocumentoModal({ isOpen, onClose, onUpload });
+  } = useSubirDocumentoModal({
+    isOpen,
+    archivoOpcional,
+    onClose,
+    onUpload,
+    onConfirmSinArchivo,
+  });
 
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
@@ -62,6 +76,9 @@ const SubirDocumentoModal: React.FC<SubirDocumentoModalProps> = ({
       >
         <h2 className={styles.title}>{title}</h2>
         {etapaNombre && <p className={styles.etapaNombre}>{etapaNombre}</p>}
+        {archivoOpcional && opcionalHint && (
+          <p className={styles.opcionalHint}>{opcionalHint}</p>
+        )}
 
         {documentoActualNombre && (
           <div className={styles.warningBanner}>
@@ -145,13 +162,12 @@ const SubirDocumentoModal: React.FC<SubirDocumentoModalProps> = ({
             <button
               type="submit"
               className={styles.submitButton}
-              disabled={submitting || !file}
+              disabled={submitting || (!file && !archivoOpcional)}
             >
               {submitting
                 ? "Subiendo..."
-                : documentoActualNombre
-                  ? "Reemplazar"
-                  : "Subir"}
+                : (confirmLabel ??
+                  (documentoActualNombre ? "Reemplazar" : "Subir"))}
             </button>
           </div>
         </form>
