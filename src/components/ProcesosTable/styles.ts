@@ -13,6 +13,8 @@ export const styles = {
   verDetalleButton: "bg-[#1A1A1A] text-white hover:bg-[#1A1A1A]/90",
   verDetalleIcon: "size-[14px] text-white",
 
+  emptySimple:
+    "flex items-center justify-center px-6 py-12 text-center text-[13px] text-slate-500",
   emptyState: "flex flex-col items-center px-6 py-12 text-center",
   emptyStateIconWrapper:
     "flex size-11 items-center justify-center rounded-full bg-[#FBEAEA]",

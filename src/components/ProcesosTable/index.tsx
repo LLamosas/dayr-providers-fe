@@ -4,7 +4,7 @@ import { styles } from "./styles";
 import useProcesosTable from "./useProcesosTable";
 import SubirDocumentoModal from "../SubirDocumentoModal";
 import VerDocumentosModal from "../VerDocumentosModal";
-import type { DocumentoEtapa, Proceso } from "../../types";
+import type { DocumentoEtapa, EstadoProcesoFiltro, Proceso } from "../../types";
 import {
   Table,
   TableHeader,
@@ -19,11 +19,13 @@ import CargarOfrecimientoButton from "../CargarOfrecimientoButton";
 interface ProcesosTableProps {
   procesos: Proceso[];
   onRefetch: () => void;
+  estado: EstadoProcesoFiltro;
 }
 
 const ProcesosTable: React.FC<ProcesosTableProps> = ({
   procesos,
   onRefetch,
+  estado,
 }) => {
   const { celdaSeleccionada, closeModal, handleUpload } = useProcesosTable({
     procesos,
@@ -36,6 +38,16 @@ const ProcesosTable: React.FC<ProcesosTableProps> = ({
     documentos: DocumentoEtapa[];
     puedeResubir: boolean;
   } | null>(null);
+
+  if (procesos.length === 0 && estado === "finalizados") {
+    return (
+      <div className={styles.wrapper}>
+        <p className={styles.emptySimple}>
+          No hay procesos finalizados todavía.
+        </p>
+      </div>
+    );
+  }
 
   if (procesos.length === 0) {
     return (

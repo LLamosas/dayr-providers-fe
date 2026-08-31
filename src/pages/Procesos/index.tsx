@@ -6,9 +6,11 @@ import useProcesos from "./useProcesos";
 import { useAuth } from "../../context/AuthContext";
 import { Button } from "@/components/ui/button";
 import ProcesosTable from "../../components/ProcesosTable";
+import ProcesoEstadoTabs from "../../components/ProcesoEstadoTabs";
 
 const Procesos: React.FC = () => {
-  const { procesos, loading, error, refetch } = useProcesos();
+  const { procesos, loading, error, estado, setEstado, refetch } =
+    useProcesos();
   const { user, logout } = useAuth();
 
   return (
@@ -32,6 +34,8 @@ const Procesos: React.FC = () => {
 
       {/* Upload button moved into the table header for layout consistency */}
 
+      <ProcesoEstadoTabs value={estado} onChange={setEstado} />
+
       {error && <p className={styles.error}>{error}</p>}
 
       {loading ? (
@@ -39,7 +43,7 @@ const Procesos: React.FC = () => {
           <div className={styles.spinner} />
         </div>
       ) : (
-        <ProcesosTable procesos={procesos} onRefetch={refetch} />
+        <ProcesosTable procesos={procesos} onRefetch={refetch} estado={estado} />
       )}
     </PageContainer>
   );

@@ -10,6 +10,9 @@ export type EstadoEtapa =
 
 export type ActorEtapa = "PROVEEDOR" | "EMPRESA" | "AMBOS";
 
+// Refleja los valores aceptados por ?estado= en GET /procesos y GET /admin/procesos.
+export type EstadoProcesoFiltro = "pendientes" | "finalizados" | "todos";
+
 export interface Proveedor {
   id: string;
   razonSocial: string;

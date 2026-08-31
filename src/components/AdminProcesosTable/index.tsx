@@ -6,7 +6,12 @@ import SubirDocumentoModal from "../SubirDocumentoModal";
 import RechazarEtapaModal from "../RechazarEtapaModal";
 import ConfirmDialog from "../ConfirmDialog";
 import VerDocumentosModal from "../VerDocumentosModal";
-import type { ProcesoAdmin, DocumentoEtapa, Proveedor } from "../../types";
+import type {
+  ProcesoAdmin,
+  DocumentoEtapa,
+  EstadoProcesoFiltro,
+  Proveedor,
+} from "../../types";
 import {
   Table,
   TableHeader,
@@ -19,16 +24,35 @@ import { Button } from "@/components/ui/button";
 
 const COLUMN_COUNT = 5;
 
+// Adapta el texto de estado vacío a la tab de estado y al filtro de proveedor activos.
+function getEmptyMessage(
+  estado: EstadoProcesoFiltro,
+  proveedorFiltrado?: Proveedor | null,
+): string {
+  if (proveedorFiltrado) {
+    if (estado === "finalizados")
+      return `${proveedorFiltrado.razonSocial} no tiene procesos finalizados.`;
+    if (estado === "pendientes")
+      return `${proveedorFiltrado.razonSocial} no tiene procesos pendientes.`;
+    return `${proveedorFiltrado.razonSocial} no tiene procesos registrados todavía.`;
+  }
+  if (estado === "finalizados") return "No hay procesos finalizados todavía.";
+  if (estado === "pendientes") return "No hay procesos pendientes.";
+  return "No hay procesos.";
+}
+
 interface Props {
   procesos: ProcesoAdmin[];
   onRefetch: () => void;
   proveedorFiltrado?: Proveedor | null;
+  estado: EstadoProcesoFiltro;
 }
 
 const AdminProcesosTable: React.FC<Props> = ({
   procesos,
   onRefetch,
   proveedorFiltrado,
+  estado,
 }) => {
   const {
     celdaSeleccionada,
@@ -53,7 +77,7 @@ const AdminProcesosTable: React.FC<Props> = ({
   } | null>(null);
 
   if (procesos.length === 0 && !proveedorFiltrado)
-    return <p className={styles.empty}>No hay procesos.</p>;
+    return <p className={styles.empty}>{getEmptyMessage(estado)}</p>;
 
   return (
     <div className={styles.wrapper}>
@@ -71,8 +95,7 @@ const AdminProcesosTable: React.FC<Props> = ({
           {procesos.length === 0 && proveedorFiltrado ? (
             <TableRow>
               <TableCell colSpan={COLUMN_COUNT} className={styles.emptyFiltered}>
-                {proveedorFiltrado.razonSocial} no tiene procesos registrados
-                todavía.
+                {getEmptyMessage(estado, proveedorFiltrado)}
               </TableCell>
             </TableRow>
           ) : (

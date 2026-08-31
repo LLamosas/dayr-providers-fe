@@ -8,11 +8,19 @@ import { useAuth } from "../../context/AuthContext";
 import FiltroProveedor from "../../components/FiltroProveedor";
 import NuevaNotaPedidoButton from "../../components/NuevaNotaPedidoButton";
 import AdminProcesosTable from "../../components/AdminProcesosTable";
+import ProcesoEstadoTabs from "../../components/ProcesoEstadoTabs";
 import { Button } from "@/components/ui/button";
 
 const AdminProcesos: React.FC = () => {
-  const { procesos, loading, fetchProcesos, proveedor, setProveedor } =
-    useAdminProcesos();
+  const {
+    procesos,
+    loading,
+    fetchProcesos,
+    proveedor,
+    setProveedor,
+    estado,
+    setEstado,
+  } = useAdminProcesos();
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
@@ -40,6 +48,10 @@ const AdminProcesos: React.FC = () => {
         />
       </div>
 
+      <div className="mt-4">
+        <ProcesoEstadoTabs value={estado} onChange={setEstado} />
+      </div>
+
       {loading ? (
         <p>Cargando...</p>
       ) : (
@@ -47,6 +59,7 @@ const AdminProcesos: React.FC = () => {
           procesos={procesos}
           onRefetch={fetchProcesos}
           proveedorFiltrado={proveedor}
+          estado={estado}
         />
       )}
     </PageContainer>
