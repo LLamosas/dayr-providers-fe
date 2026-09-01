@@ -409,13 +409,17 @@ const ProcesoDetalle: React.FC<Props> = ({ id, modoAdmin = false }) => {
       <RechazarEtapaModal
         isOpen={rechazarTarget !== null}
         title="Rechazar Nota de Pedido"
-        warning="Esta acción finalizará el proceso, no podrá revertirse."
+        warning="El archivo que adjuntes se registrará como tu Ofrecimiento, y la Nota de Pedido quedará pendiente de una nueva revisión por parte de la empresa."
+        requiereArchivo
         onClose={() => setRechazarTarget(null)}
-        onConfirm={async (motivo) => {
-          if (!rechazarTarget) return;
+        onConfirm={async (motivo, file) => {
+          if (!rechazarTarget || !file) return;
+          const form = new FormData();
+          form.append("motivo", motivo);
+          form.append("file", file);
           await api.post(
             `/procesos/${proceso.id}/etapas/${rechazarTarget.etapaId}/rechazar`,
-            { motivo },
+            form,
           );
           setRechazarTarget(null);
           refetch();

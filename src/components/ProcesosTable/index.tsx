@@ -74,7 +74,7 @@ const ProcesosTable: React.FC<ProcesosTableProps> = ({
   return (
     <div className={styles.wrapper}>
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-lg font-semibold">Procesos</h2>
+        <h2 className="text-lg font-semibold"></h2>
         <div>
           <CargarOfrecimientoButton onSuccess={onRefetch} />
         </div>
@@ -115,9 +115,7 @@ const ProcesosTable: React.FC<ProcesosTableProps> = ({
                 <TableCell className="py-4 px-4">
                   <span
                     className={
-                      active
-                        ? styles.etapaBadgePending
-                        : styles.etapaBadgeDone
+                      active ? styles.etapaBadgePending : styles.etapaBadgeDone
                     }
                   >
                     {activeLabel}
@@ -131,7 +129,9 @@ const ProcesosTable: React.FC<ProcesosTableProps> = ({
                         style={{ width: `${porcentaje}%` }}
                       />
                     </div>
-                    <span className={styles.progressLabel}>{`${completadas}/${total}`}</span>
+                    <span
+                      className={styles.progressLabel}
+                    >{`${completadas}/${total}`}</span>
                   </div>
                 </TableCell>
                 <TableCell className="py-4 px-4">

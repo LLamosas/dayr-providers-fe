@@ -21,7 +21,7 @@ const NuevaNotaPedidoButton: React.FC<Props> = ({ onCreated }) => {
       </button>
 
       {paso === "proveedor" && (
-        <div className={styles.overlay} onClick={close}>
+        <div className={styles.overlay} data-modal-open="true" onClick={close}>
           <div className={styles.panel} onClick={(e) => e.stopPropagation()}>
             <h2 className={styles.title}>Nueva Nota de Pedido</h2>
             <p className={styles.subtitle}>Selecciona el proveedor</p>

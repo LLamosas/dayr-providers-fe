@@ -67,7 +67,7 @@ const SubirDocumentoModal: React.FC<SubirDocumentoModalProps> = ({
   }`;
 
   return (
-    <div className={styles.overlay} onClick={handleClose}>
+    <div className={styles.overlay} data-modal-open="true" onClick={handleClose}>
       <div
         className={styles.panel}
         role="dialog"

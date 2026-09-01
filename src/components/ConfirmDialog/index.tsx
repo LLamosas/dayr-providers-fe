@@ -29,7 +29,7 @@ const ConfirmDialog: React.FC<Props> = ({
   if (!isOpen) return null;
 
   return (
-    <div className={styles.overlay} onClick={onClose}>
+    <div className={styles.overlay} data-modal-open="true" onClick={onClose}>
       <div className={styles.panel} onClick={(e) => e.stopPropagation()}>
         <div className={styles.iconWrapper}>
           <AlertTriangle className={styles.icon} />

@@ -44,7 +44,7 @@ const VerDocumentosModal: React.FC<Props> = ({
   };
 
   return (
-    <div className={styles.overlay} onClick={onClose}>
+    <div className={styles.overlay} data-modal-open="true" onClick={onClose}>
       <div className={styles.panel} onClick={(e) => e.stopPropagation()}>
         <h2 className={styles.title}>Documentos</h2>
         {documentos.length === 0 ? (

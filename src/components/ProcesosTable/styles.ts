@@ -1,5 +1,5 @@
 export const styles = {
-  wrapper: "overflow-x-auto rounded-lg border border-slate-200",
+  wrapper: "overflow-x-auto rounded-lg",
   headerRow: "border-0 bg-[#FBEAEA]",
   th: "px-4 text-[#791F1F]",
   etapaBadgePending:

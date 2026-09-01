@@ -1,5 +1,5 @@
 import React from "react";
-import { LogOut } from "lucide-react";
+import { LogOut, FileBarChart } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { styles } from "./styles";
 import PageContainer from "../../components/PageContainer";
@@ -43,9 +43,19 @@ const AdminProcesos: React.FC = () => {
 
       <div className="mt-4 flex items-center justify-between gap-4">
         <FiltroProveedor value={proveedor} onChange={setProveedor} />
-        <NuevaNotaPedidoButton
-          onCreated={(procesoId) => navigate(`/admin/procesos/${procesoId}`)}
-        />
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            className={styles.matrizButton}
+            onClick={() => navigate("/admin/reporte")}
+          >
+            <FileBarChart className={styles.matrizIcon} />
+            Matriz
+          </Button>
+          <NuevaNotaPedidoButton
+            onCreated={(procesoId) => navigate(`/admin/procesos/${procesoId}`)}
+          />
+        </div>
       </div>
 
       <div className="mt-4">

@@ -12,6 +12,7 @@ import type {
   EstadoProcesoFiltro,
   Proveedor,
 } from "../../types";
+import { puedeFinalizarProceso } from "../../lib/procesos";
 import {
   Table,
   TableHeader,
@@ -112,15 +113,13 @@ const AdminProcesosTable: React.FC<Props> = ({
               ).length;
               const total = etapas.length;
               const porcentaje = total === 0 ? 0 : (completadas / total) * 100;
-              // El gate de "Finalizar" sigue exigiendo APROBADA estricta (ver
-              // finalizar en procesos.admin.routes.ts); no se toca en este cambio.
-              const aprobadas = etapas.filter(
-                (e) => e.estado === "APROBADA",
+              const todasAprobadas = puedeFinalizarProceso(etapas);
+              const pendientes = etapas.filter(
+                (e) =>
+                  e.estado === "BLOQUEADA" ||
+                  e.estado === "PENDIENTE" ||
+                  e.estado === "EN_REVISION",
               ).length;
-              const todasAprobadas = etapas.every(
-                (e) => e.estado === "APROBADA",
-              );
-              const pendientes = total - aprobadas;
 
               return (
                 <TableRow
@@ -165,27 +164,29 @@ const AdminProcesosTable: React.FC<Props> = ({
                       <Eye className={styles.verDetalleIcon} />
                       Ver detalle
                     </Button>
-                    <Button
-                      className={
-                        todasAprobadas
-                          ? styles.finalizarEnabled
-                          : styles.finalizarDisabled
-                      }
-                      onClick={() => setFinalizeTarget(proceso.id)}
-                      disabled={
-                        !todasAprobadas || finalizingId === proceso.id
-                      }
-                      title={
-                        todasAprobadas
-                          ? undefined
-                          : `Faltan ${pendientes} etapa${pendientes === 1 ? "" : "s"} por completar`
-                      }
-                    >
-                      <CircleCheck className={styles.finalizarIcon} />
-                      {finalizingId === proceso.id
-                        ? "Finalizando..."
-                        : "Finalizar"}
-                    </Button>
+                    {!proceso.finalizado && (
+                      <Button
+                        className={
+                          todasAprobadas
+                            ? styles.finalizarEnabled
+                            : styles.finalizarDisabled
+                        }
+                        onClick={() => setFinalizeTarget(proceso.id)}
+                        disabled={
+                          !todasAprobadas || finalizingId === proceso.id
+                        }
+                        title={
+                          todasAprobadas
+                            ? undefined
+                            : `Faltan ${pendientes} etapa${pendientes === 1 ? "" : "s"} por completar`
+                        }
+                      >
+                        <CircleCheck className={styles.finalizarIcon} />
+                        {finalizingId === proceso.id
+                          ? "Finalizando..."
+                          : "Finalizar"}
+                      </Button>
+                    )}
                   </TableCell>
                 </TableRow>
               );

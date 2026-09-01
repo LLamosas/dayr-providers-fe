@@ -2,6 +2,7 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import Login from "./pages/Login";
 import Procesos from "./pages/Procesos";
 import AdminProcesos from "./pages/AdminProcesos";
+import AdminReporte from "./pages/AdminReporte";
 import ProcesoDetallePage from "./pages/ProcesoDetalle";
 import AdminProcesoDetallePage from "./pages/AdminProcesoDetalle";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -39,6 +40,14 @@ function App() {
         element={
           <ProtectedRoute requiredRole="ADMIN">
             <AdminProcesoDetallePage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin/reporte"
+        element={
+          <ProtectedRoute requiredRole="ADMIN">
+            <AdminReporte />
           </ProtectedRoute>
         }
       />

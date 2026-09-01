@@ -1,5 +1,16 @@
 import type { ActorEtapa, EtapaProceso, Rol } from "../types";
 
+// El botón "Finalizar" se habilita cuando ninguna etapa queda bloqueada,
+// pendiente o en revisión (OMITIDA cuenta como completada, igual que APROBADA).
+export function puedeFinalizarProceso(etapas: EtapaProceso[]): boolean {
+  return etapas.every(
+    (e) =>
+      e.estado !== "BLOQUEADA" &&
+      e.estado !== "PENDIENTE" &&
+      e.estado !== "EN_REVISION",
+  );
+}
+
 // AMBOS habilita tanto al proveedor como al admin a actuar sobre la etapa.
 export function actorPermiteRol(actor: ActorEtapa, rol: Rol | undefined): boolean {
   if (!rol) return false;

@@ -9,4 +9,6 @@ export const styles = {
   logoutButton:
     "gap-[7px] border-[1.5px] border-[#FF0000] bg-white text-[#FF0000] hover:bg-[#FBEAEA]",
   logoutIcon: "size-[15px] text-[#FF0000]",
+  matrizButton: "border-slate-300 bg-white text-slate-700 hover:bg-slate-50",
+  matrizIcon: "size-4",
 };
