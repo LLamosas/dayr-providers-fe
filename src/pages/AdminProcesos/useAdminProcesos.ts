@@ -9,8 +9,10 @@ export default function useAdminProcesos() {
   const [procesos, setProcesos] = useState<ProcesoAdmin[]>([]);
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const [proveedor, setProveedor] = useState<Proveedor | null>(null);
+  const [proveedores, setProveedores] = useState<Proveedor[]>([]);
   const [estado, setEstado] = useState<EstadoProcesoFiltro>("pendientes");
+  const [fechaDesde, setFechaDesde] = useState("");
+  const [fechaHasta, setFechaHasta] = useState("");
 
   const fetchProcesos = useCallback(
     async (opts?: { silent?: boolean }) => {
@@ -20,8 +22,12 @@ export default function useAdminProcesos() {
       try {
         const { data } = await api.get<ProcesoAdmin[]>("/admin/procesos", {
           params: {
-            ...(proveedor ? { proveedorId: proveedor.id } : {}),
+            ...(proveedores.length > 0
+              ? { proveedorIds: proveedores.map((p) => p.id).join(",") }
+              : {}),
             estado,
+            ...(fechaDesde ? { fechaDesde } : {}),
+            ...(fechaHasta ? { fechaHasta } : {}),
           },
         });
         setProcesos(data);
@@ -30,7 +36,7 @@ export default function useAdminProcesos() {
         else setLoading(false);
       }
     },
-    [proveedor, estado],
+    [proveedores, estado, fechaDesde, fechaHasta],
   );
 
   useEffect(() => {
@@ -47,9 +53,13 @@ export default function useAdminProcesos() {
     loading,
     refreshing,
     fetchProcesos,
-    proveedor,
-    setProveedor,
+    proveedores,
+    setProveedores,
     estado,
     setEstado,
+    fechaDesde,
+    setFechaDesde,
+    fechaHasta,
+    setFechaHasta,
   };
 }

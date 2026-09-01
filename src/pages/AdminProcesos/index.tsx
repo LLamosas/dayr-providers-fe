@@ -5,7 +5,8 @@ import { styles } from "./styles";
 import PageContainer from "../../components/PageContainer";
 import useAdminProcesos from "./useAdminProcesos";
 import { useAuth } from "../../context/AuthContext";
-import FiltroProveedor from "../../components/FiltroProveedor";
+import FiltroProveedoresMultiple from "../../components/FiltroProveedoresMultiple";
+import RangoFechasFiltro from "../../components/RangoFechasFiltro";
 import NuevaNotaPedidoButton from "../../components/NuevaNotaPedidoButton";
 import AdminProcesosTable from "../../components/AdminProcesosTable";
 import ProcesoEstadoTabs from "../../components/ProcesoEstadoTabs";
@@ -16,10 +17,14 @@ const AdminProcesos: React.FC = () => {
     procesos,
     loading,
     fetchProcesos,
-    proveedor,
-    setProveedor,
+    proveedores,
+    setProveedores,
     estado,
     setEstado,
+    fechaDesde,
+    setFechaDesde,
+    fechaHasta,
+    setFechaHasta,
   } = useAdminProcesos();
   const { user, logout } = useAuth();
   const navigate = useNavigate();
@@ -41,8 +46,16 @@ const AdminProcesos: React.FC = () => {
         </Button>
       </header>
 
-      <div className="mt-4 flex items-center justify-between gap-4">
-        <FiltroProveedor value={proveedor} onChange={setProveedor} />
+      <div className="mt-4 flex items-start justify-between gap-4">
+        <div className="flex flex-wrap items-start gap-3">
+          <FiltroProveedoresMultiple value={proveedores} onChange={setProveedores} />
+          <RangoFechasFiltro
+            fechaDesde={fechaDesde}
+            fechaHasta={fechaHasta}
+            onChangeDesde={setFechaDesde}
+            onChangeHasta={setFechaHasta}
+          />
+        </div>
         <div className="flex items-center gap-2">
           <Button
             variant="outline"
@@ -68,7 +81,7 @@ const AdminProcesos: React.FC = () => {
         <AdminProcesosTable
           procesos={procesos}
           onRefetch={fetchProcesos}
-          proveedorFiltrado={proveedor}
+          proveedoresFiltrados={proveedores}
           estado={estado}
         />
       )}

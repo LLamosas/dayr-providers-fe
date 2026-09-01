@@ -5,9 +5,11 @@ import { styles } from "./styles";
 import PageContainer from "../../components/PageContainer";
 import useAdminReporte from "./useAdminReporte";
 import { useAuth } from "../../context/AuthContext";
-import FiltroProveedor from "../../components/FiltroProveedor";
+import FiltroProveedoresMultiple from "../../components/FiltroProveedoresMultiple";
+import RangoFechasFiltro from "../../components/RangoFechasFiltro";
 import ProcesoEstadoTabs from "../../components/ProcesoEstadoTabs";
 import ProcesoMatrizTable from "../../components/ProcesoMatrizTable";
+import ExportarMatrizButtons from "../../components/ExportarMatrizButtons";
 import { Button } from "@/components/ui/button";
 
 const AdminReporte: React.FC = () => {
@@ -15,10 +17,14 @@ const AdminReporte: React.FC = () => {
     procesos,
     loading,
     fetchProcesos,
-    proveedor,
-    setProveedor,
+    proveedores,
+    setProveedores,
     estado,
     setEstado,
+    fechaDesde,
+    setFechaDesde,
+    fechaHasta,
+    setFechaHasta,
   } = useAdminReporte();
   const { user, logout } = useAuth();
   const navigate = useNavigate();
@@ -43,6 +49,7 @@ const AdminReporte: React.FC = () => {
             <ArrowLeft className={styles.volverIcon} />
             Volver
           </Button>
+          <ExportarMatrizButtons procesos={procesos} />
           <Button className={styles.logoutButton} onClick={logout}>
             <LogOut className={styles.logoutIcon} />
             Cerrar sesión
@@ -50,8 +57,14 @@ const AdminReporte: React.FC = () => {
         </div>
       </header>
 
-      <div className="mt-4">
-        <FiltroProveedor value={proveedor} onChange={setProveedor} />
+      <div className="mt-4 flex flex-wrap items-start gap-3">
+        <FiltroProveedoresMultiple value={proveedores} onChange={setProveedores} />
+        <RangoFechasFiltro
+          fechaDesde={fechaDesde}
+          fechaHasta={fechaHasta}
+          onChangeDesde={setFechaDesde}
+          onChangeHasta={setFechaHasta}
+        />
       </div>
 
       <div className="mt-4">

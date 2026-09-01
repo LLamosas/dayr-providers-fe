@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import api from "../../api/client";
 import type { EtapaProceso, ProcesoAdmin } from "../../types";
 import { useToast } from "../../context/ToastContext";
+import { columnasDeProcesos } from "../../lib/procesos";
 
 interface Params {
   procesos: ProcesoAdmin[];
@@ -20,11 +21,7 @@ interface RejectState {
 }
 
 export default function useAdminProcesosTable({ procesos, onRefetch }: Params) {
-  const columnas = useMemo(() => {
-    const primero = procesos[0];
-    if (!primero) return [];
-    return [...primero.etapas].sort((a, b) => a.orden - b.orden);
-  }, [procesos]);
+  const columnas = useMemo(() => columnasDeProcesos(procesos), [procesos]);
 
   const [celdaSeleccionada, setCeldaSeleccionada] =
     useState<CeldaSeleccionada | null>(null);

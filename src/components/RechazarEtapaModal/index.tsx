@@ -2,6 +2,7 @@ import React from "react";
 import { UploadCloud, FileText, X } from "lucide-react";
 import { styles } from "./styles";
 import useRechazarEtapaModal from "./useRechazarEtapaModal";
+import { formatFileSize } from "../../lib/utils";
 
 interface Props {
   isOpen: boolean;
@@ -10,12 +11,6 @@ interface Props {
   requiereArchivo?: boolean;
   onClose: () => void;
   onConfirm: (motivo: string, file: File | null) => Promise<void>;
-}
-
-function formatFileSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
 const RechazarEtapaModal: React.FC<Props> = ({

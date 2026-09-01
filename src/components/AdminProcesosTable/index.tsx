@@ -25,17 +25,26 @@ import { Button } from "@/components/ui/button";
 
 const COLUMN_COUNT = 5;
 
-// Adapta el texto de estado vacío a la tab de estado y al filtro de proveedor activos.
+// Adapta el texto de estado vacío a la tab de estado y a los proveedores
+// filtrados (uno, varios, o ninguno).
 function getEmptyMessage(
   estado: EstadoProcesoFiltro,
-  proveedorFiltrado?: Proveedor | null,
+  proveedoresFiltrados?: Proveedor[],
 ): string {
-  if (proveedorFiltrado) {
+  const count = proveedoresFiltrados?.length ?? 0;
+
+  if (count === 1) {
+    const nombre = proveedoresFiltrados![0].razonSocial;
+    if (estado === "finalizados") return `${nombre} no tiene procesos finalizados.`;
+    if (estado === "pendientes") return `${nombre} no tiene procesos pendientes.`;
+    return `${nombre} no tiene procesos registrados todavía.`;
+  }
+  if (count > 1) {
     if (estado === "finalizados")
-      return `${proveedorFiltrado.razonSocial} no tiene procesos finalizados.`;
+      return "Los proveedores seleccionados no tienen procesos finalizados.";
     if (estado === "pendientes")
-      return `${proveedorFiltrado.razonSocial} no tiene procesos pendientes.`;
-    return `${proveedorFiltrado.razonSocial} no tiene procesos registrados todavía.`;
+      return "Los proveedores seleccionados no tienen procesos pendientes.";
+    return "Los proveedores seleccionados no tienen procesos registrados todavía.";
   }
   if (estado === "finalizados") return "No hay procesos finalizados todavía.";
   if (estado === "pendientes") return "No hay procesos pendientes.";
@@ -45,14 +54,14 @@ function getEmptyMessage(
 interface Props {
   procesos: ProcesoAdmin[];
   onRefetch: () => void;
-  proveedorFiltrado?: Proveedor | null;
+  proveedoresFiltrados?: Proveedor[];
   estado: EstadoProcesoFiltro;
 }
 
 const AdminProcesosTable: React.FC<Props> = ({
   procesos,
   onRefetch,
-  proveedorFiltrado,
+  proveedoresFiltrados,
   estado,
 }) => {
   const {
@@ -77,7 +86,9 @@ const AdminProcesosTable: React.FC<Props> = ({
     puedeResubir: boolean;
   } | null>(null);
 
-  if (procesos.length === 0 && !proveedorFiltrado)
+  const hayProveedoresFiltrados = (proveedoresFiltrados?.length ?? 0) > 0;
+
+  if (procesos.length === 0 && !hayProveedoresFiltrados)
     return <p className={styles.empty}>{getEmptyMessage(estado)}</p>;
 
   return (
@@ -93,10 +104,10 @@ const AdminProcesosTable: React.FC<Props> = ({
           </TableRow>
         </TableHeader>
         <TableBody>
-          {procesos.length === 0 && proveedorFiltrado ? (
+          {procesos.length === 0 && hayProveedoresFiltrados ? (
             <TableRow>
               <TableCell colSpan={COLUMN_COUNT} className={styles.emptyFiltered}>
-                {getEmptyMessage(estado, proveedorFiltrado)}
+                {getEmptyMessage(estado, proveedoresFiltrados)}
               </TableCell>
             </TableRow>
           ) : (

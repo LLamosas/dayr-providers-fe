@@ -1,5 +1,15 @@
 import type { ActorEtapa, EtapaProceso, Rol } from "../types";
 
+// Deriva las columnas de etapa (una por cada etapa del primer proceso, en su
+// orden) — mismo criterio usado por la tabla resumen y la matriz.
+export function columnasDeProcesos(
+  procesos: { etapas: EtapaProceso[] }[],
+): EtapaProceso[] {
+  const primero = procesos[0];
+  if (!primero) return [];
+  return [...primero.etapas].sort((a, b) => a.orden - b.orden);
+}
+
 // El botón "Finalizar" se habilita cuando ninguna etapa queda bloqueada,
 // pendiente o en revisión (OMITIDA cuenta como completada, igual que APROBADA).
 export function puedeFinalizarProceso(etapas: EtapaProceso[]): boolean {

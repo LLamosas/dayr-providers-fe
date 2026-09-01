@@ -2,6 +2,7 @@ import React from "react";
 import { Info, UploadCloud, FileText, X } from "lucide-react";
 import { styles } from "./styles";
 import useSubirDocumentoModal from "./useSubirDocumentoModal";
+import { formatFileSize } from "../../lib/utils";
 
 interface SubirDocumentoModalProps {
   isOpen: boolean;
@@ -14,12 +15,6 @@ interface SubirDocumentoModalProps {
   onClose: () => void;
   onUpload: (file: File) => Promise<void>;
   onConfirmSinArchivo?: () => Promise<void>;
-}
-
-function formatFileSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
 const SubirDocumentoModal: React.FC<SubirDocumentoModalProps> = ({

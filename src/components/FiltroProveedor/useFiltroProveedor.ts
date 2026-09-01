@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import api from "../../api/client";
+import useProveedoresList from "../../hooks/useProveedoresList";
 import type { Proveedor } from "../../types";
 
 interface Params {
@@ -11,28 +11,10 @@ const MIN_CHARS = 2;
 const MAX_RESULTS = 8;
 
 export default function useFiltroProveedor({ value, onChange }: Params) {
-  const [proveedores, setProveedores] = useState<Proveedor[]>([]);
-  const [loadingProveedores, setLoadingProveedores] = useState(false);
+  const { proveedores, loading: loadingProveedores } = useProveedoresList();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    let mounted = true;
-    const fetchProveedores = async () => {
-      setLoadingProveedores(true);
-      try {
-        const { data } = await api.get<Proveedor[]>("/admin/proveedores");
-        if (mounted) setProveedores(data);
-      } finally {
-        if (mounted) setLoadingProveedores(false);
-      }
-    };
-    fetchProveedores();
-    return () => {
-      mounted = false;
-    };
-  }, []);
 
   useEffect(() => {
     if (!open) return;
